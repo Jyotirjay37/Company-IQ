@@ -8,7 +8,7 @@
 
 ## ✨ Key Features
 
-- 🔍 **Flexible Real-Time Lookup** — Search by company name + city (`Tata Motors Pune`), company name alone (`Nestle India`), or directly by **15-character GSTIN** (`23AAHCK0077F1ZU`) for fast portal + web extraction.
+- 🔍 **Flexible Real-Time Lookup** — Search by company name + city (`Tata Motors Pune`), company name alone (`Nestle India`), or directly by **15-character GSTIN** (`23AA****0077F1ZU`) for fast portal + web extraction.
 - 🧠 **Smart Cache Deduplication** — Checks `data/master_companies.csv` first (by exact GSTIN or normalized name + city) so existing companies are returned instantly without duplicate entries.
 - 🏬 **Multi-Outlet & Multi-City Disambiguation** — Detects multiple branches in a city (e.g., `Domino's Indore`) or across India and lets you pick the exact match before proceeding.
 - 🧾 **Proprietorship Trade Name Intelligence** — Automatically prefers the commercial **Trade Name** (e.g., `M/S SINGHAL STORES`) over an individual proprietor's personal name, recording the owner as `Proprietor`.

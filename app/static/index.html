@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company IQ &mdash; GSTIN &amp; Contact AI Assistant</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131722;
+      --surface-2: #1a2030;
+      --surface-3: #22293d;
+      --border: #2a3247;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #8b5cf6;
+      --accent-hover: #4f46e5;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(99, 102, 241, 0.14), transparent 60%),
+        radial-gradient(700px 380px at 85% 0%, rgba(16, 185, 129, 0.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 22px;
+      background: rgba(19, 23, 34, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center;
+      font-weight: 700; font-size: 15px; color: #fff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+    .brand span { font-size: 12px; color: var(--muted); display: block; margin-top: 1px; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 12px; padding: 5px 11px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--green); box-shadow: 0 0 8px var(--green);
+    }
+
+    button.btn {
+      font-size: 12px; font-weight: 500; padding: 8px 13px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      cursor: pointer; transition: all 0.16s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    button.btn:hover { border-color: var(--accent); background: var(--surface-3); }
+    button.btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent; color: #fff;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.3);
+    }
+    button.btn-primary:hover { filter: brightness(1.08); }
+    .count-chip {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+
+    /* Full-Screen Chat Workspace */
+    main.chat-console {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+    }
+    .chat-container {
+      width: 100%;
+      max-width: 900px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 0 16px;
+    }
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 6px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+    .messages::-webkit-scrollbar { width: 6px; }
+    .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    /* Hero Greeting Card */
+    .hero-card {
+      background: linear-gradient(145deg, rgba(26, 32, 48, 0.9), rgba(19, 23, 34, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .hero-title {
+      font-size: 18px; font-weight: 650; margin: 0 0 6px;
+      background: linear-gradient(90deg, #fff, #c7d2fe);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub { font-size: 13px; color: var(--muted); margin: 0 0 14px; line-height: 1.55; }
+    .feature-row {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+    }
+    .feat-tag {
+      font-size: 11px; color: var(--text); background: var(--surface-3);
+      border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px;
+    }
+    .quick-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip-btn {
+      font-size: 12px; padding: 7px 12px; border-radius: 999px;
+      background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #c7d2fe; cursor: pointer; transition: 0.15s;
+    }
+    .chip-btn:hover { background: rgba(99, 102, 241, 0.25); border-color: var(--accent); color: #fff; }
+
+    /* Chat Bubbles */
+    .msg-row { display: flex; flex-direction: column; width: 100%; }
+    .msg-row.user { align-items: flex-end; }
+    .msg-row.bot { align-items: flex-start; }
+
+    .msg {
+      max-width: 82%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      border: 1px solid var(--border);
+      animation: fadeUp 0.18s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg.user {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 16px rgba(99, 102, 241, 0.25);
+    }
+    .msg.bot {
+      background: var(--surface);
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600;
+      padding: 3px 9px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .badge-cache { background: rgba(16,185,129,0.16); color: var(--green); }
+    .badge-web { background: rgba(56,189,248,0.16); color: var(--blue); }
+    .badge-warn { background: rgba(245,158,11,0.16); color: var(--amber); }
+
+    /* Company Result Card */
+    .result-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 135px 1fr;
+      gap: 8px 12px;
+      font-size: 13px;
+    }
+    .result-card .lbl { color: var(--muted); font-weight: 500; }
+    .result-card .val { color: var(--text); word-break: break-word; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .gst-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--green);
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+    .copy-mini {
+      font-size: 11px; padding: 2px 7px; border-radius: 6px;
+      background: var(--surface-3); border: 1px solid var(--border);
+      color: var(--muted); cursor: pointer;
+    }
+    .copy-mini:hover { color: #fff; border-color: var(--accent); }
+
+    /* Disambiguation Buttons */
+    .cand-list {
+      display: flex; flex-direction: column; gap: 8px; margin-top: 10px;
+      max-height: 360px; overflow-y: auto; padding-right: 4px;
+    }
+    .cand-btn {
+      text-align: left; padding: 10px 13px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; font-size: 13px; transition: 0.15s;
+    }
+    .cand-btn:hover { border-color: var(--accent); background: var(--surface-3); transform: translateX(2px); }
+    .cand-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    /* Typing Indicator */
+    .typing { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); }
+    .dots span {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); animation: pulse 1.2s infinite ease-in-out;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.2s; }
+    .dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes pulse {
+      0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* Composer */
+    .composer-wrap {
+      padding: 12px 0 18px;
+      background: linear-gradient(to top, var(--bg) 70%, transparent);
+    }
+    .composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+    }
+    .composer:focus-within { border-color: var(--accent); }
+    .composer textarea {
+      flex: 1;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.45;
+      resize: none;
+      max-height: 150px;
+      outline: none;
+    }
+    .upload-btn {
+      padding: 8px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .upload-btn:hover { border-color: var(--accent); background: var(--surface-3); }
+    .batch-table-wrap {
+      margin-top: 10px;
+      max-height: 340px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+    }
+    .batch-table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 720px; }
+    .batch-table th, .batch-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    .batch-table th {
+      position: sticky; top: 0; background: var(--surface-3); color: var(--muted); font-weight: 600;
+    }
+    .drop-active { outline: 2px dashed var(--accent); outline-offset: -8px; }
+    .save-actions {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+    }
+
+    /* Slide-Over Master CSV Sidebar */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.65);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+      z-index: 40;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    aside.csv-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(98vw, 1360px);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -16px 0 42px rgba(0, 0, 0, 0.55);
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      z-index: 50;
+    }
+    aside.csv-drawer.open {
+      transform: translateX(0);
+    }
+    .drawer-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+    }
+    .drawer-title { display: flex; align-items: center; gap: 10px; }
+    .drawer-title h2 { margin: 0; font-size: 15px; font-weight: 650; }
+    .drawer-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .csv-filter {
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .csv-filter input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .csv-filter input:focus { border-color: var(--accent); }
+
+    .table-wrap { flex: 1; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1280px; }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      position: sticky; top: 0; z-index: 5;
+      background: var(--surface-2);
+      color: var(--muted); font-weight: 600; white-space: nowrap;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .nowrap { white-space: nowrap; }
+    .empty-state {
+      padding: 40px 16px; text-align: center; color: var(--muted); font-size: 13px;
+    }
+    .cell-input {
+      width: 100%;
+      min-width: 90px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--accent);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+    }
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    button.btn-sm {
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 7px;
+    }
+    button.btn-save {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    button.btn-save:hover { background: rgba(16, 185, 129, 0.3); }
+    button.btn-danger {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #f87171;
+    }
+    button.btn-danger:hover { background: rgba(239, 68, 68, 0.25); border-color: #ef4444; }
+    .drawer-status {
+      display: none;
+      padding: 8px 18px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--green);
+    }
+    .drawer-status.err {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 70;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal h3 { margin: 0; font-size: 16px; }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+    .field label { color: var(--muted); }
+    .field input {
+      padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-logo">IQ</div>
+      <div>
+        <h1>Company IQ</h1>
+        <span>Real-Time Web Lookup &bull; Master CSV Deduplication &bull; Disambiguation</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="provider-pill" class="pill">
+        <span class="status-dot"></span>
+        <span id="provider-text">Search: duckduckgo | AI: built-in-nlp</span>
+      </span>
+      <button class="btn" onclick="openSettings()">API Keys</button>
+      <button class="btn btn-primary" onclick="toggleDrawer(true)">
+        Master CSV Store <span id="csv-count" class="count-chip">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- FULL-SCREEN CHAT CONSOLE -->
+  <main class="chat-console">
+    <div class="chat-container">
+      <div id="messages" class="messages">
+        <div class="hero-card">
+          <h2 class="hero-title">Find Verified Company GSTIN, Pincode &amp; Contact Details</h2>
+          <p class="hero-sub">
+            Enter any company name and city below. I check your <strong>Master CSV</strong> first to prevent duplicate entries,
+            fetch real-time data from the web for new companies, and ask you to pick if multiple firms share the same name at that location.
+          </p>
+          <div class="feature-row">
+            <span class="feat-tag">1. Cache Check (Zero Duplicates)</span>
+            <span class="feat-tag">2. Live Web GSTIN + Contact</span>
+            <span class="feat-tag">3. Multi-Match Disambiguation</span>
+            <span class="feat-tag">4. Master CSV &rarr; SQLite DB</span>
+          </div>
+          <div class="quick-label">Try an example prompt</div>
+          <div class="quick-chips">
+            <button class="chip-btn" onclick="submitText('TCS pune , TCS Ahemdabad')">TCS Pune, TCS Ahmedabad</button>
+            <button class="chip-btn" onclick="submitText('Nestle India in Indore')">Nestle India in Indore</button>
+            <button class="chip-btn" onclick="submitText('Infosys Pune, Yash Technologies Indore')">Multi-Company Lookup</button>
+            <button class="chip-btn" onclick="submitText('What is GSTIN?')">What is GSTIN?</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer-wrap">
+        <form class="composer" onsubmit="sendPrompt(event)">
+          <input id="file-upload" type="file" accept=".csv,.xlsx,.xlsm,.png,.jpg,.jpeg,.webp,.bmp" style="display:none" onchange="handleFileUpload(this.files[0])" />
+          <button type="button" class="upload-btn" onclick="document.getElementById('file-upload').click()" title="Upload Image, Excel (.xlsx), or CSV list of companies">
+            &#128206; Upload File
+          </button>
+          <textarea id="prompt-input" rows="1"
+                    placeholder="Enter company name(s), city, or direct GSTIN ID (e.g. 23AAACJ5347C1Z1), or upload Image/Excel/CSV..."></textarea>
+          <button id="send-btn" class="btn btn-primary" type="submit">Ask Assistant</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- SLIDE-OVER MASTER CSV SIDEBAR -->
+  <div id="drawer-backdrop" class="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+  <aside id="csv-drawer" class="csv-drawer" aria-label="Master CSV Store Sidebar">
+    <div class="drawer-header">
+      <div class="drawer-title">
+        <button class="btn" onclick="toggleDrawer(false)" title="Fold sidebar back">&rarr; Slide Back</button>
+        <h2>Master CSV Store (<span id="drawer-count">0</span>)</h2>
+      </div>
+      <div class="drawer-actions">
+        <button class="btn" onclick="startAddRow()">+ Add Entry</button>
+        <button class="btn" onclick="refreshCompanies()">Refresh</button>
+        <button class="btn" onclick="syncDatabase()">Sync to SQLite DB</button>
+        <a href="/api/companies/export" style="text-decoration:none;">
+          <button class="btn btn-primary" type="button">Download CSV</button>
+        </a>
+      </div>
+    </div>
+
+    <div id="drawer-status" class="drawer-status"></div>
+
+    <div class="csv-filter">
+      <input id="csv-search" type="text"
+             placeholder="Filter by company name, city, state, address, pincode, GSTIN, PAN, MSME, email, website, or contact..."
+             oninput="renderTable()" />
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Company Name</th>
+            <th>Location (City)</th>
+            <th>State</th>
+            <th>Address</th>
+            <th>Pincode</th>
+            <th>GSTIN</th>
+            <th>PAN No.</th>
+            <th>MSME No.</th>
+            <th>Contact Person</th>
+            <th>Post</th>
+            <th>Contact Number</th>
+            <th>Email ID</th>
+            <th>Website</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="csv-tbody"></tbody>
+      </table>
+    </div>
+  </aside>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Optional AI &amp; Search API Keys</h3>
+      <p style="margin:0; font-size:12px; color:var(--muted);">
+        Add a Gemini API key (uses Google Search grounding), OpenAI, Tavily, or Serper key for higher-accuracy live lookups.
+      </p>
+      <div class="field">
+        <label>Gemini API Key</label>
+        <input id="key-gemini" type="password" placeholder="AIza..." />
+      </div>
+      <div class="field">
+        <label>OpenAI API Key</label>
+        <input id="key-openai" type="password" placeholder="sk-..." />
+      </div>
+      <div class="field">
+        <label>Tavily Search API Key</label>
+        <input id="key-tavily" type="password" placeholder="tvly-..." />
+      </div>
+      <div class="field">
+        <label>Serper (Google Search) API Key</label>
+        <input id="key-serper" type="password" placeholder="..." />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+        <button class="btn" onclick="closeSettings()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveSettings()">Save Keys</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const sessionId = "sess_" + Math.random().toString(36).slice(2, 10);
+    let storedRecords = [];
+    let editingId = null;
+    let addingNew = false;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function toggleDrawer(open) {
+      document.getElementById("csv-drawer").classList.toggle("open", open);
+      document.getElementById("drawer-backdrop").classList.toggle("open", open);
+      if (open) refreshCompanies();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        toggleDrawer(false);
+        closeSettings();
+      }
+    });
+
+    function copyText(btn, value) {
+      if (!value) return;
+      navigator.clipboard.writeText(value).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = prev; }, 1200);
+      });
+    }
+
+    function appendUserMessage(text) {
+      const box = document.getElementById("messages");
+      const row = document.createElement("div");
+      row.className = "msg-row user";
+      const div = document.createElement("div");
+      div.className = "msg user";
+      div.textContent = text;
+      row.appendChild(div);
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendTypingIndicator() {
+      const box = document.getElementById("messages");
+      const row = document.createElement("div");
+      row.id = "typing-row";
+      row.className = "msg-row bot";
+      row.innerHTML = `
+        <div class="msg bot">
+          <div class="typing">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span>Checking Master CSV &amp; searching live web...</span>
+          </div>
+        </div>
+      `;
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById("typing-row");
+      if (el) el.remove();
+    }
+
+    function appendBotResponse(data) {
+      const box = document.getElementById("messages");
+      const row = document.createElement("div");
+      row.className = "msg-row bot";
+      const div = document.createElement("div");
+      div.className = "msg bot";
+
+      let badgeClass = "badge-web";
+      let badgeLabel = "Live Web Lookup";
+      if (data.status === "found_cache") {
+        badgeClass = "badge-cache";
+        badgeLabel = "Master CSV Cache Hit (No Duplicate Added)";
+      } else if (data.status === "found_web") {
+        badgeClass = "badge-web";
+        badgeLabel = "Live Web Lookup -> Saved to Master CSV";
+      } else if (data.status === "confirm_save") {
+        badgeClass = "badge-warn";
+        badgeLabel = "Live Web Lookup — Confirm Save or Cancel";
+      } else if (data.status === "general") {
+        badgeClass = "badge-web";
+        badgeLabel = "Assistant Reply";
+      } else if (data.status === "batch") {
+        badgeClass = "badge-web";
+        badgeLabel = `Batch Lookup (${(data.batch_results || []).length} Companies)`;
+      } else if (data.status === "disambiguate") {
+        badgeClass = "badge-warn";
+        badgeLabel = "Multiple Matches Found — Select One";
+      } else if (data.status === "need_info" || data.status === "not_found") {
+        badgeClass = "badge-warn";
+        badgeLabel = data.status === "not_found" ? "No Match Found" : "More Info Needed";
+      }
+
+      let html = `<div class="badge ${badgeClass}">${escapeHtml(badgeLabel)}</div>`;
+
+      if (data.company) {
+        const c = data.company;
+        html += `
+          <div class="result-card">
+            <div class="lbl">Company Name</div><div class="val"><strong>${escapeHtml(c.company_name)}</strong></div>
+            <div class="lbl">Location (City)</div><div class="val">${escapeHtml(c.location)}</div>
+            <div class="lbl">State</div><div class="val">${escapeHtml(c.state || "Not listed")}</div>
+            <div class="lbl">Address</div><div class="val">${escapeHtml(c.address || "Not listed")}</div>
+            <div class="lbl">Pincode</div><div class="val">${escapeHtml(c.pincode || "Not listed")}</div>
+            <div class="lbl">GSTIN</div>
+            <div class="val">
+              <span class="gst-code">${escapeHtml(c.gstin || "Not listed")}</span>
+              ${c.gstin ? `<button class="copy-mini" onclick="copyText(this, '${escapeHtml(c.gstin)}')">Copy</button>` : ""}
+            </div>
+            <div class="lbl">PAN No.</div><div class="val"><span class="gst-code">${escapeHtml(c.pan_no || "Not listed")}</span></div>
+            <div class="lbl">MSME No.</div><div class="val">${escapeHtml(c.msme_no || "Not listed")}</div>
+            <div class="lbl">Contact Person</div><div class="val">${escapeHtml(c.contact_person || "Not listed")}</div>
+            <div class="lbl">Contact Post</div><div class="val">${escapeHtml(c.contact_post || "Not listed")}</div>
+            <div class="lbl">Contact Number</div>
+            <div class="val">
+              <span>${escapeHtml(c.contact_number || "Not listed")}</span>
+              ${c.contact_number ? `<button class="copy-mini" onclick="copyText(this, '${escapeHtml(c.contact_number)}')">Copy</button>` : ""}
+            </div>
+            <div class="lbl">Email ID</div>
+            <div class="val">
+              ${c.email ? `<a href="mailto:${escapeHtml(c.email)}" style="color:var(--blue);">${escapeHtml(c.email)}</a>` : "Not listed"}
+            </div>
+            <div class="lbl">Website</div>
+            <div class="val">
+              ${c.website ? `<a href="${escapeHtml(c.website)}" target="_blank" style="color:var(--blue);">${escapeHtml(c.website)}</a>` : "Not listed"}
+            </div>
+            ${c.source_url ? `<div class="lbl">Source</div><div class="val"><a href="${escapeHtml(c.source_url)}" target="_blank" style="color:var(--blue);">${escapeHtml(c.source_url)}</a></div>` : ""}
+          </div>
+        `;
+        if (data.save_id) {
+          const sid = escapeHtml(data.save_id);
+          html += `
+            <div class="save-actions" id="save-box-${sid}">
+              <span style="font-size:12px; color:var(--muted);">Save these details to Master CSV?</span>
+              <button class="btn btn-sm btn-save" onclick="handleSaveDecision(['${sid}'], 'save', 'save-box-${sid}')">Save to CSV</button>
+              <button class="btn btn-sm btn-danger" onclick="handleSaveDecision(['${sid}'], 'cancel', 'save-box-${sid}')">Cancel</button>
+            </div>
+          `;
+        }
+        if (data.status === "disambiguate" && data.reply) {
+          const formattedNext = escapeHtml(data.reply.split("---").slice(1).join("---").trim())
+            .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\n/g, "<br/>");
+          if (formattedNext) {
+            html += `<div style="margin-top:10px;">${formattedNext}</div>`;
+          }
+        }
+      } else {
+        const formatted = escapeHtml(data.reply)
+          .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+          .replace(/`(.*?)`/g, "<code>$1</code>")
+          .replace(/\n/g, "<br/>");
+        html += `<div>${formatted}</div>`;
+      }
+
+      if (Array.isArray(data.batch_results) && data.batch_results.length > 0) {
+        const pendingIds = data.batch_results
+          .filter(it => it.status === "confirm_save" && it.save_id)
+          .map(it => it.save_id);
+        const batchBarId = "batch-save-" + Math.random().toString(36).slice(2, 8);
+        html += `
+          <div class="batch-table-wrap">
+            <table class="batch-table">
+              <thead>
+                <tr>
+                  <th>Query</th>
+                  <th>Status</th>
+                  <th>Company</th>
+                  <th>City / State</th>
+                  <th>GSTIN / PAN</th>
+                  <th>Address &amp; PIN</th>
+                  <th>Contact / Email / Web</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${data.batch_results.map(item => {
+                  const c = item.company;
+                  let pillCls = "badge-warn";
+                  let pillTxt = item.note || item.status;
+                  if (item.status === "found_cache") { pillCls = "badge-cache"; pillTxt = "Cached"; }
+                  else if (item.status === "found_web") { pillCls = "badge-web"; pillTxt = "Saved"; }
+                  else if (item.status === "confirm_save") { pillCls = "badge-warn"; pillTxt = "Confirm"; }
+                  else if (item.status === "disambiguate") { pillCls = "badge-warn"; pillTxt = "Select"; }
+                  else if (item.status === "not_found") { pillCls = "badge-warn"; pillTxt = "Not Found"; }
+
+                  const qLabel = item.query_location ? `${item.query_company} (${item.query_location})` : item.query_company;
+                  const sid = escapeHtml(item.save_id || "");
+                  const actionCell = (item.status === "confirm_save" && sid)
+                    ? `<div class="row-actions" id="row-save-${sid}">
+                         <button class="btn btn-sm btn-save" onclick="handleSaveDecision(['${sid}'], 'save', 'row-save-${sid}')">Save</button>
+                         <button class="btn btn-sm btn-danger" onclick="handleSaveDecision(['${sid}'], 'cancel', 'row-save-${sid}')">Cancel</button>
+                       </div>`
+                    : `<span style="color:var(--muted);">—</span>`;
+                  return `
+                    <tr>
+                      <td><strong>${escapeHtml(qLabel)}</strong></td>
+                      <td><span class="badge ${pillCls}" style="margin:0;">${escapeHtml(pillTxt)}</span></td>
+                      <td>${c ? escapeHtml(c.company_name) : "—"}</td>
+                      <td>${c ? escapeHtml([c.location, c.state].filter(Boolean).join(", ")) : "—"}</td>
+                      <td class="nowrap"><span class="gst-code">${c && c.gstin ? escapeHtml(c.gstin) : "—"}</span>${c && c.pan_no ? `<br/>PAN: ${escapeHtml(c.pan_no)}` : ""}</td>
+                      <td style="min-width:160px;">${c ? escapeHtml([c.address, c.pincode].filter(Boolean).join(" • ") || "—") : "—"}</td>
+                      <td>${c ? escapeHtml([c.contact_person, c.contact_post, c.contact_number, c.email, c.website].filter(Boolean).join(" | ") || "—") : "—"}</td>
+                      <td>${actionCell}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        if (pendingIds.length > 0) {
+          const idsJson = escapeHtml(JSON.stringify(pendingIds));
+          html += `
+            <div class="save-actions" id="${batchBarId}">
+              <span style="font-size:12px; color:var(--muted);">${pendingIds.length} new record(s) ready:</span>
+              <button class="btn btn-sm btn-save" onclick="handleSaveDecision(${idsJson}, 'save', '${batchBarId}')">Save All to CSV</button>
+              <button class="btn btn-sm btn-danger" onclick="handleSaveDecision(${idsJson}, 'cancel', '${batchBarId}')">Cancel All</button>
+            </div>
+          `;
+        }
+      }
+
+      if (Array.isArray(data.candidates) && data.candidates.length > 0) {
+        html += `<div class="cand-list">`;
+        data.candidates.forEach((cand, idx) => {
+          const addrPart = cand.address && (!cand.location || !cand.address.toLowerCase().includes(cand.location.toLowerCase()))
+            ? `${cand.location} — ${cand.address}`
+            : (cand.address || cand.location);
+          const meta = [
+            addrPart,
+            cand.pincode ? `PIN ${cand.pincode}` : "",
+            cand.contact_number ? `Ph: ${cand.contact_number}` : "",
+            cand.gstin ? `GSTIN ${cand.gstin}` : ""
+          ].filter(Boolean).join(" • ");
+          html += `
+            <button class="cand-btn" onclick="submitText('${idx + 1}')">
+              <strong>${idx + 1}. ${escapeHtml(cand.company_name)}</strong>
+              <div class="cand-sub">${escapeHtml(meta || cand.snippet || "Click to select this outlet")}</div>
+            </button>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      div.innerHTML = html;
+      row.appendChild(div);
+      box.appendChild(row);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    const promptInput = document.getElementById("prompt-input");
+    promptInput.addEventListener("input", () => {
+      promptInput.style.height = "auto";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 150) + "px";
+    });
+    promptInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        submitText(promptInput.value);
+      }
+    });
+
+    const chatConsole = document.querySelector(".chat-console");
+    chatConsole.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      chatConsole.classList.add("drop-active");
+    });
+    chatConsole.addEventListener("dragleave", () => chatConsole.classList.remove("drop-active"));
+    chatConsole.addEventListener("drop", (e) => {
+      e.preventDefault();
+      chatConsole.classList.remove("drop-active");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFileUpload(e.dataTransfer.files[0]);
+      }
+    });
+
+    async function handleSaveDecision(saveIds, action, containerId) {
+      const box = document.getElementById(containerId);
+      if (box) {
+        box.querySelectorAll("button").forEach(b => { b.disabled = true; });
+      }
+      try {
+        const resp = await fetch("/api/confirm-save", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId, save_ids: saveIds, action })
+        });
+        const data = await resp.json();
+        if (box) {
+          if (action === "save") {
+            box.innerHTML = `<span class="badge badge-cache" style="margin:0;">Saved to Master CSV &#10003;</span>`;
+          } else {
+            box.innerHTML = `<span class="badge badge-warn" style="margin:0;">Cancelled — Not Saved &#10005;</span>`;
+          }
+        }
+        // Also update individual row badges if Save All / Cancel All was clicked
+        if (saveIds.length > 1) {
+          saveIds.forEach(id => {
+            const rowBox = document.getElementById(`row-save-${id}`);
+            if (rowBox) {
+              rowBox.innerHTML = action === "save"
+                ? `<span style="color:var(--green); font-size:11px; font-weight:600;">Saved &#10003;</span>`
+                : `<span style="color:var(--muted); font-size:11px;">Cancelled</span>`;
+            }
+          });
+        }
+        await refreshCompanies();
+      } catch (err) {
+        if (box) {
+          box.innerHTML = `<span style="color:#fca5a5; font-size:12px;">Error: ${escapeHtml(err.message)}</span>`;
+        }
+      }
+    }
+
+    async function handleFileUpload(file) {
+      if (!file) return;
+      const btn = document.getElementById("send-btn");
+      appendUserMessage(`Uploaded file: ${file.name}`);
+      appendTypingIndicator();
+      btn.disabled = true;
+      btn.textContent = "Processing...";
+      document.getElementById("file-upload").value = "";
+
+      try {
+        const fd = new FormData();
+        fd.append("session_id", sessionId);
+        fd.append("file", file);
+        const resp = await fetch("/api/upload-lookup", { method: "POST", body: fd });
+        const data = await resp.json();
+        removeTypingIndicator();
+        if (!resp.ok) {
+          appendBotResponse({ status: "not_found", reply: data.detail || "Upload failed.", candidates: [] });
+        } else {
+          appendBotResponse(data);
+          await refreshCompanies();
+        }
+      } catch (err) {
+        removeTypingIndicator();
+        appendBotResponse({ status: "not_found", reply: "File upload error: " + err.message, candidates: [] });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ask Assistant";
+      }
+    }
+
+    async function submitText(text) {
+      if (!text.trim()) return;
+      const input = document.getElementById("prompt-input");
+      const btn = document.getElementById("send-btn");
+      appendUserMessage(text);
+      appendTypingIndicator();
+      input.value = "";
+      input.style.height = "auto";
+      btn.disabled = true;
+      btn.textContent = "Searching...";
+
+      try {
+        const resp = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ session_id: sessionId, message: text })
+        });
+        const data = await resp.json();
+        removeTypingIndicator();
+        appendBotResponse(data);
+        await refreshCompanies();
+      } catch (err) {
+        removeTypingIndicator();
+        appendBotResponse({ status: "not_found", reply: "Error reaching backend: " + err.message, candidates: [] });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ask Assistant";
+        input.focus();
+      }
+    }
+
+    function sendPrompt(e) {
+      e.preventDefault();
+      submitText(document.getElementById("prompt-input").value);
+    }
+
+    async function refreshCompanies() {
+      const resp = await fetch("/api/companies");
+      const data = await resp.json();
+      storedRecords = data.records || [];
+      const count = data.count || 0;
+      document.getElementById("csv-count").textContent = count;
+      document.getElementById("drawer-count").textContent = count;
+      document.getElementById("provider-text").textContent =
+        `Search: ${data.search_provider} | AI: ${data.llm_provider}`;
+      renderTable();
+    }
+
+    function showDrawerStatus(msg, isError = false) {
+      const el = document.getElementById("drawer-status");
+      el.textContent = msg;
+      el.className = isError ? "drawer-status err" : "drawer-status";
+      el.style.display = "block";
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    function startEdit(companyId) {
+      addingNew = false;
+      editingId = companyId;
+      renderTable();
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      addingNew = false;
+      renderTable();
+    }
+
+    function startAddRow() {
+      editingId = null;
+      addingNew = true;
+      renderTable();
+    }
+
+    async function saveNewRow() {
+      const payload = {
+        company_name: document.getElementById("new-company_name").value.trim(),
+        location: document.getElementById("new-location").value.trim(),
+        state: document.getElementById("new-state").value.trim(),
+        address: document.getElementById("new-address").value.trim(),
+        pincode: document.getElementById("new-pincode").value.trim(),
+        gstin: document.getElementById("new-gstin").value.trim().toUpperCase(),
+        pan_no: document.getElementById("new-pan_no").value.trim().toUpperCase(),
+        msme_no: document.getElementById("new-msme_no").value.trim().toUpperCase(),
+        contact_person: document.getElementById("new-contact_person").value.trim(),
+        contact_post: document.getElementById("new-contact_post").value.trim(),
+        contact_number: document.getElementById("new-contact_number").value.trim(),
+        email: document.getElementById("new-email").value.trim().toLowerCase(),
+        website: document.getElementById("new-website").value.trim(),
+      };
+      if (!payload.company_name || !payload.location) {
+        showDrawerStatus("Company Name and Location (City) are required.", true);
+        return;
+      }
+      const resp = await fetch("/api/companies", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        showDrawerStatus(data.detail || "Could not add record.", true);
+        return;
+      }
+      addingNew = false;
+      showDrawerStatus(`Added "${payload.company_name}" to Master CSV.`);
+      await refreshCompanies();
+    }
+
+    async function saveRow(companyId) {
+      const payload = {
+        company_name: document.getElementById(`edit-name-${companyId}`).value.trim(),
+        location: document.getElementById(`edit-loc-${companyId}`).value.trim(),
+        state: document.getElementById(`edit-state-${companyId}`).value.trim(),
+        address: document.getElementById(`edit-addr-${companyId}`).value.trim(),
+        pincode: document.getElementById(`edit-pin-${companyId}`).value.trim(),
+        gstin: document.getElementById(`edit-gst-${companyId}`).value.trim().toUpperCase(),
+        pan_no: document.getElementById(`edit-pan-${companyId}`).value.trim().toUpperCase(),
+        msme_no: document.getElementById(`edit-msme-${companyId}`).value.trim().toUpperCase(),
+        contact_person: document.getElementById(`edit-cp-${companyId}`).value.trim(),
+        contact_post: document.getElementById(`edit-post-${companyId}`).value.trim(),
+        contact_number: document.getElementById(`edit-cn-${companyId}`).value.trim(),
+        email: document.getElementById(`edit-email-${companyId}`).value.trim().toLowerCase(),
+        website: document.getElementById(`edit-web-${companyId}`).value.trim(),
+      };
+      if (!payload.company_name || !payload.location) {
+        showDrawerStatus("Company Name and Location (City) cannot be empty.", true);
+        return;
+      }
+      const resp = await fetch(`/api/companies/${encodeURIComponent(companyId)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        showDrawerStatus(data.detail || "Failed to save changes.", true);
+        return;
+      }
+      editingId = null;
+      showDrawerStatus(`Saved changes for "${payload.company_name}" in Master CSV.`);
+      await refreshCompanies();
+    }
+
+    async function deleteRow(companyId) {
+      const rec = storedRecords.find(r => r.company_id === companyId);
+      const companyName = rec ? rec.company_name : companyId;
+      if (!confirm(`Delete "${companyName}" from Master CSV?`)) return;
+      const resp = await fetch(`/api/companies/${encodeURIComponent(companyId)}`, {
+        method: "DELETE",
+      });
+      if (!resp.ok) {
+        const data = await resp.json().catch(() => ({}));
+        showDrawerStatus(data.detail || "Failed to delete row.", true);
+        return;
+      }
+      if (editingId === companyId) editingId = null;
+      showDrawerStatus(`Deleted "${companyName}" from Master CSV.`);
+      await refreshCompanies();
+    }
+
+    function renderTable() {
+      const q = (document.getElementById("csv-search").value || "").toLowerCase().trim();
+      const tbody = document.getElementById("csv-tbody");
+      const filtered = storedRecords.filter(r =>
+        !q || [
+          r.company_name, r.location, r.state, r.address, r.pincode,
+          r.gstin, r.pan_no, r.msme_no, r.contact_person, r.contact_post,
+          r.contact_number, r.email, r.website
+        ].join(" ").toLowerCase().includes(q)
+      );
+
+      let html = "";
+      if (addingNew) {
+        html += `
+          <tr>
+            <td><input id="new-company_name" class="cell-input" placeholder="Company Name *" /></td>
+            <td><input id="new-location" class="cell-input" placeholder="City *" /></td>
+            <td><input id="new-state" class="cell-input" placeholder="State" /></td>
+            <td><input id="new-address" class="cell-input" style="min-width:180px;" placeholder="Street / Office Address" /></td>
+            <td><input id="new-pincode" class="cell-input" style="min-width:80px;" placeholder="Pincode" /></td>
+            <td><input id="new-gstin" class="cell-input" style="min-width:140px;" placeholder="15-char GSTIN" /></td>
+            <td><input id="new-pan_no" class="cell-input" style="min-width:105px;" placeholder="PAN No." /></td>
+            <td><input id="new-msme_no" class="cell-input" style="min-width:130px;" placeholder="MSME / Udyam" /></td>
+            <td><input id="new-contact_person" class="cell-input" placeholder="Contact Person" /></td>
+            <td><input id="new-contact_post" class="cell-input" placeholder="Post / Role" /></td>
+            <td><input id="new-contact_number" class="cell-input" placeholder="Phone / Mobile" /></td>
+            <td><input id="new-email" class="cell-input" placeholder="Email ID" /></td>
+            <td><input id="new-website" class="cell-input" placeholder="https://..." /></td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-sm btn-save" onclick="saveNewRow()">Save</button>
+                <button class="btn btn-sm" onclick="cancelEdit()">Cancel</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+
+      if (filtered.length === 0 && !addingNew) {
+        tbody.innerHTML = `<tr><td colspan="14" class="empty-state">No records in Master CSV yet. Ask the chatbot or click "+ Add Entry"!</td></tr>`;
+        return;
+      }
+
+      html += filtered.map(r => {
+        if (editingId === r.company_id) {
+          return `
+            <tr>
+              <td><input id="edit-name-${escapeHtml(r.company_id)}" class="cell-input" value="${escapeHtml(r.company_name)}" /></td>
+              <td><input id="edit-loc-${escapeHtml(r.company_id)}" class="cell-input" value="${escapeHtml(r.location)}" /></td>
+              <td><input id="edit-state-${escapeHtml(r.company_id)}" class="cell-input" value="${escapeHtml(r.state)}" placeholder="State" /></td>
+              <td><input id="edit-addr-${escapeHtml(r.company_id)}" class="cell-input" style="min-width:180px;" value="${escapeHtml(r.address)}" placeholder="Enter address..." /></td>
+              <td><input id="edit-pin-${escapeHtml(r.company_id)}" class="cell-input" style="min-width:80px;" value="${escapeHtml(r.pincode)}" /></td>
+              <td><input id="edit-gst-${escapeHtml(r.company_id)}" class="cell-input" style="min-width:140px;" value="${escapeHtml(r.gstin)}" /></td>
+              <td><input id="edit-pan-${escapeHtml(r.company_id)}" class="cell-input" style="min-width:105px;" value="${escapeHtml(r.pan_no)}" /></td>
+              <td><input id="edit-msme-${escapeHtml(r.company_id)}" class="cell-input" style="min-width:130px;" value="${escapeHtml(r.msme_no)}" /></td>
+              <td><input id="edit-cp-${escapeHtml(r.company_id)}" class="cell-input" value="${escapeHtml(r.contact_person)}" /></td>
+              <td><input id="edit-post-${escapeHtml(r.company_id)}" class="cell-input" value="${escapeHtml(r.contact_post)}" placeholder="Post" /></td>
+              <td><input id="edit-cn-${escapeHtml(r.company_id)}" class="cell-input" value="${escapeHtml(r.contact_number)}" /></td>
+              <td><input id="edit-email-${escapeHtml(r.company_id)}" class="cell-input" value="${escapeHtml(r.email)}" placeholder="Email ID" /></td>
+              <td><input id="edit-web-${escapeHtml(r.company_id)}" class="cell-input" value="${escapeHtml(r.website)}" placeholder="Website" /></td>
+              <td>
+                <div class="row-actions">
+                  <button class="btn btn-sm btn-save" onclick="saveRow('${escapeHtml(r.company_id)}')">Save</button>
+                  <button class="btn btn-sm" onclick="cancelEdit()">Cancel</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+        return `
+          <tr>
+            <td><strong>${escapeHtml(r.company_name)}</strong></td>
+            <td>${escapeHtml(r.location || "—")}</td>
+            <td>${escapeHtml(r.state || "—")}</td>
+            <td style="min-width:180px; max-width:260px;">${escapeHtml(r.address || "—")}</td>
+            <td class="nowrap">${escapeHtml(r.pincode || "—")}</td>
+            <td class="nowrap"><span class="gst-code">${escapeHtml(r.gstin || "—")}</span></td>
+            <td class="nowrap"><span class="gst-code">${escapeHtml(r.pan_no || "—")}</span></td>
+            <td class="nowrap">${escapeHtml(r.msme_no || "—")}</td>
+            <td>${escapeHtml(r.contact_person || "—")}</td>
+            <td>${escapeHtml(r.contact_post || "—")}</td>
+            <td>${escapeHtml(r.contact_number || "—")}</td>
+            <td>${r.email ? `<a href="mailto:${escapeHtml(r.email)}" style="color:var(--blue);">${escapeHtml(r.email)}</a>` : "—"}</td>
+            <td>${r.website ? `<a href="${escapeHtml(r.website)}" target="_blank" style="color:var(--blue);">${escapeHtml(r.website)}</a>` : "—"}</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn btn-sm" onclick="startEdit('${escapeHtml(r.company_id)}')">Edit</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteRow('${escapeHtml(r.company_id)}')">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.innerHTML = html;
+    }
+
+    async function syncDatabase() {
+      const resp = await fetch("/api/sync-db", { method: "POST" });
+      const data = await resp.json();
+      alert(`Synced ${data.synced_rows} of ${data.csv_rows} CSV records to SQLite DB:\n${data.db_path}`);
+    }
+
+    function openSettings() { document.getElementById("settings-modal").classList.add("open"); }
+    function closeSettings() { document.getElementById("settings-modal").classList.remove("open"); }
+
+    async function saveSettings() {
+      const payload = {};
+      const g = document.getElementById("key-gemini").value.trim();
+      const o = document.getElementById("key-openai").value.trim();
+      const t = document.getElementById("key-tavily").value.trim();
+      const s = document.getElementById("key-serper").value.trim();
+      if (g) payload.gemini_api_key = g;
+      if (o) payload.openai_api_key = o;
+      if (t) payload.tavily_api_key = t;
+      if (s) payload.serper_api_key = s;
+
+      await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      closeSettings();
+      await refreshCompanies();
+    }
+
+    refreshCompanies();
+  </script>
+</body>
+</html>
